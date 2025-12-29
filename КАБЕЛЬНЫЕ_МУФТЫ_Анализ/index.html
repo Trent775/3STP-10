@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Обучающий анализ кабельных муфт 3СТП-10 | Верифицированные данные</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <!-- Заголовок с методологией -->
+        <div class="methodology-header card">
+            <h1><i class="fas fa-graduation-cap"></i> Обучающий анализ кабельных муфт 3СТП-10 <span class="verified-badge"><i class="fas fa-check-circle"></i> Сечение 150/240</span></h1>
+            <p style="margin-top: 10px; opacity: 0.9;">Интерактивный обучающий инструмент для сравнения кабельных муфт с коэффициентами K₁, K₂, K₃</p>
+            
+            <div class="methodology-grid">
+                <div>
+                    <h3 style="color: var(--highlight); margin-bottom: 15px;">Методология оценки с коэффициентами</h3>
+                    <div class="coefficient-values">
+                        <div class="coefficient-value">
+                            <strong>K₁: Технология клея</strong><br>
+                            Соэкструзия=1.2×, Экструзия=1.0×, Напыление=0.8×, Отсутствует=0.5×
+                        </div>
+                        <div class="coefficient-value">
+                            <strong>K₂: Система герметиков</strong><br>
+                            Полная с цветами=1.2×, Полная=1.0×, Частичная=0.8×, Только черный=0.6×
+                        </div>
+                        <div class="coefficient-value">
+                            <strong>K₃: Качество материалов</strong><br>
+                            Норма=1.0×, Незначительное=0.9×, Значительное=0.7×, Критическое=0.5×
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Вкладки -->
+        <div class="tabs">
+            <button class="tab active" onclick="switchTab('overview')"><i class="fas fa-chart-simple"></i> Рейтинг</button>
+            <button class="tab" onclick="switchTab('comparison')"><i class="fas fa-microscope"></i> Сравнение</button>
+            <button class="tab" onclick="switchTab('diagram')"><i class="fas fa-puzzle-piece"></i> Схема муфты</button>
+            <button class="tab" onclick="switchTab('education')"><i class="fas fa-graduation-cap"></i> Обучение</button>
+            <button class="tab" onclick="switchTab('recommend')"><i class="fas fa-bullseye"></i> Рекомендации</button>
+        </div>
+
+        <!-- Вкладка 1: Рейтинг -->
+        <div id="tab-overview" class="tab-content active">
+            <div class="filter-section">
+                <div>
+                    <h3 style="color: var(--highlight); margin-bottom: 10px;">Фильтры анализа</h3>
+                    <div class="filter-buttons">
+                        <button class="filter-btn active" onclick="filterManufacturers('all')">Все производители</button>
+                        <button class="filter-btn" onclick="filterManufacturers('high')">Высокий сегмент (8+)</button>
+                        <button class="filter-btn" onclick="filterManufacturers('medium')">Средний сегмент (6-8)</button>
+                        <button class="filter-btn" onclick="filterManufacturers('low')">Низкий сегмент (<6)</button>
+                        <button class="filter-btn" onclick="filterManufacturers('critical')">С критическими проблемами</button>
+                    </div>
+                </div>
+                <button class="export-btn" onclick="exportFullReport()">
+                    <i class="fas fa-file-excel"></i> Экспорт отчета
+                </button>
+            </div>
+
+            <!-- Рейтинг производителей -->
+            <div class="card rating-container">
+                <h2 class="card-title"><i class="fas fa-trophy"></i> Рейтинг производителей (сечение 150/240)</h2>
+                <table class="rating-table" id="ratingTable">
+                    <thead>
+                        <tr>
+                            <th width="80">Место</th>
+                            <th>Производитель и цена</th>
+                            <th width="120">Итоговый рейтинг</th>
+                            <th>Детализация</th>
+                            <th width="150">Ключевой показатель</th>
+                        </tr>
+                    </thead>
+                    <tbody id="ratingBody">
+                        <!-- Данные будут заполнены JavaScript -->
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Диаграмма сравнения -->
+            <div class="dashboard-grid">
+                <div class="card">
+                    <h2 class="card-title"><i class="fas fa-radar"></i> Сравнение по ключевым параметрам</h2>
+                    <div class="chart-container">
+                        <canvas id="comparisonChart"></canvas>
+                    </div>
+                </div>
+                
+                <div class="card">
+                    <h2 class="card-title"><i class="fas fa-info-circle"></i> Детали выбранного производителя</h2>
+                    <div class="manufacturer-card">
+                        <div class="manufacturer-header">
+                            <h3 class="manufacturer-name" id="selectedName">НПП ЭРГ (эталон)</h3>
+                            <div class="manufacturer-rating" id="selectedRating">9.5</div>
+                        </div>
+                        
+                        <div id="selectedPrice" style="margin: 15px 0; padding: 15px; background: rgba(255,255,255,0.05); border-radius: 8px;">
+                            <!-- Цена будет заполнена через JS -->
+                        </div>
+                        
+                        <div class="pros-cons">
+                            <div>
+                                <h4><i class="fas fa-check" style="color: #4CAF50;"></i> Преимущества</h4>
+                                <ul class="pros-list" id="prosList">
+                                    <!-- Заполняется через JS -->
+                                </ul>
+                            </div>
+                            <div>
+                                <h4><i class="fas fa-times" style="color: #E72D35;"></i> Недостатки</h4>
+                                <ul class="cons-list" id="consList">
+                                    <!-- Заполняется через JS -->
+                                </ul>
+                            </div>
+                        </div>
+
+                        <div style="margin-top: 20px;">
+                            <h4><i class="fas fa-star" style="color: var(--highlight);"></i> Экспертная оценка</h4>
+                            <p id="expertAssessment">Полное соответствие нормам, эталон качества.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Вкладка 2: Детальное сравнение -->
+        <div id="tab-comparison" class="tab-content">
+            <div class="filter-section">
+                <div>
+                    <h3 style="color: var(--highlight); margin-bottom: 10px;">Детальное сравнение компонентов</h3>
+                    <p>Сравнение конкретных параметров всех производителей</p>
+                </div>
+            </div>
+
+            <div class="comparison-container">
+                <table class="comparison-table" id="detailedComparisonTable">
+                    <thead>
+                        <tr>
+                            <th rowspan="2">Компонент и параметр</th>
+                            <th colspan="8">Производители</th>
+                        </tr>
+                        <tr id="manufacturerHeaders">
+                            <!-- Заголовки производителей будут добавлены через JS -->
+                        </tr>
+                    </thead>
+                    <tbody id="detailedTableBody">
+                        <!-- Данные будут заполнены JavaScript -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Вкладка 3: Интерактивная схема -->
+        <div id="tab-diagram" class="tab-content">
+            <div class="card">
+                <h2 class="card-title"><i class="fas fa-puzzle-piece"></i> Интерактивная схема кабельной муфты</h2>
+                <p>Кликните на компонент для получения детальной информации</p>
+                
+                <div class="diagram-container" id="muffDiagram">
+                    <!-- Схема будет создана через JavaScript -->
+                </div>
+                
+                <div style="text-align: center; margin-top: 20px;">
+                    <button onclick="initInteractiveDiagram()" style="padding: 10px 20px; background: var(--highlight); color: var(--bg); border: none; border-radius: 8px; cursor: pointer;">
+                        <i class="fas fa-sync-alt"></i> Обновить схему
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Вкладка 4: Обучение -->
+        <div id="tab-education" class="tab-content">
+            <div class="card">
+                <h2 class="card-title"><i class="fas fa-graduation-cap"></i> Обучающий модуль</h2>
+                <p>Пройдите обучение, чтобы понимать ключевые параметры кабельных муфт</p>
+                
+                <div id="educationContent">
+                    <!-- Содержание обучения будет создано через JavaScript -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Вкладка 5: Рекомендации -->
+        <div id="tab-recommend" class="tab-content">
+            <div class="dashboard-grid">
+                <div class="card">
+                    <h2 class="card-title"><i class="fas fa-hard-hat"></i> Рекомендации по применению</h2>
+                    <div style="margin-top: 20px;">
+                        <div class="recommendation-badge recommendation-highest" style="margin-bottom: 15px;">
+                            <h4 style="color: #4CAF50; margin-bottom: 10px;">🏆 НПП ЭРГ (рекомендовано)</h4>
+                            <p>Использовать на ответственных объектах: подстанции, АЭС, важные промышленные объекты</p>
+                        </div>
+                        
+                        <div class="recommendation-badge recommendation-medium" style="margin-bottom: 15px;">
+                            <h4 style="color: #FF9800; margin-bottom: 10px;">⚠ ПЗЭМИ, НИЛЕД (альтернатива)</h4>
+                            <p>Использовать с дополнительной проверкой компонентов на объекте</p>
+                        </div>
+                        
+                        <div class="recommendation-badge recommendation-risky">
+                            <h4 style="color: #E72D35; margin-bottom: 10px;">🚨 КЭЗ КВТ, МЗЭИ (только с проверкой)</h4>
+                            <p>Использовать только на некритичных объектах при наличии опытной монтажной бригады</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h2 class="card-title"><i class="fas fa-calculator"></i> Экономическое обоснование</h2>
+                    <div style="margin-top: 20px;">
+                        <div style="padding: 15px; background: rgba(231, 45, 53, 0.1); border-radius: 10px; margin-bottom: 15px;">
+                            <h4 style="color: var(--accent); margin-bottom: 10px;">Скрытые затраты дешевых решений</h4>
+                            <p><strong>500-2 000 ₽</strong> — докупка недостающих компонентов</p>
+                            <p><strong>1-3 часа</strong> — время на поиск и согласование</p>
+                            <p><strong>Риск отказа муфты</strong> — стоимость замены 50 000+ ₽</p>
+                        </div>
+                        
+                        <div style="padding: 15px; background: rgba(76, 175, 80, 0.1); border-radius: 10px;">
+                            <h4 style="color: var(--green); margin-bottom: 10px;">Преимущество качественных решений</h4>
+                            <p><strong>0 ₽</strong> — дополнительных затрат</p>
+                            <p><strong>0 часов</strong> — на докупку компонентов</p>
+                            <p><strong>100%</strong> — соответствие нормам и безопасность</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Футер -->
+        <footer style="text-align: center; margin-top: 50px; padding-top: 25px; border-top: 2px solid rgba(255, 255, 255, 0.1); color: rgba(255, 255, 255, 0.7);">
+            <p><strong>Обучающий аналитический дашборд по кабельным муфтам 3СТП-10 (сечение 150/240)</strong></p>
+            <p style="margin-top: 10px; font-size: 0.9rem;">Все данные верифицированы, методология с коэффициентами K₁, K₂, K₃</p>
+            <p style="margin-top: 10px; font-size: 0.85rem; opacity: 0.6;">© 2024 Отдел аналитики и технического контроля</p>
+        </footer>
+    </div>
+
+    <script src="data.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>
